@@ -104,26 +104,6 @@ public class TestCases {
 
 
 
-    //  public void testCase02() {
-    //     System.out.println("Start Test case: testCase02");
-
-    //     driver.get("https://stackoverflow.com/");
-    //     WebElement searchBox = driver.findElement(By.name("q"));
-    //     searchBox.sendKeys("Python list comprehension");
-    //     searchBox.submit();
-
-    //     driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
-
-    //     List<WebElement> results = driver.findElements(By.cssSelector(".s-post-summary"));
-
-    //     if (results.size() > 0) {
-    //         System.out.println("PASS: Relevant search results are displayed.");
-    //     } else {
-    //         System.out.println("FAIL: No search results found.");
-    //     }
-
-    //     System.out.println("End Test case: testCase02");
-    // }
 
     public void testCase02() {
     System.out.println("Start Test case: testCase02");
@@ -180,7 +160,7 @@ public class TestCases {
     WebElement tagSearch = driver.findElement(By.name("tagfilter"));
     tagSearch.clear();
     tagSearch.sendKeys("javascript");
-    tagSearch.sendKeys(Keys.ENTER); // ✅ press ENTER instead of submit()
+    tagSearch.sendKeys(Keys.ENTER); // press ENTER instead of submit()
 
     driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
 
@@ -203,30 +183,6 @@ public class TestCases {
     System.out.println("End Test case: testCase03");
 }
 
-
-
-    // public void testCase04() {
-    //     System.out.println("Start Test case: testCase04");
-
-    //     driver.get("https://stackoverflow.com/questions?sort=score");
-
-    //     List<WebElement> scores = driver.findElements(By.cssSelector(".s-post-summary--stats-item-number"));
-
-    //     if (scores.size() >= 2) {
-    //         int first = Integer.parseInt(scores.get(0).getText().replaceAll("[^0-9]", ""));
-    //         int second = Integer.parseInt(scores.get(1).getText().replaceAll("[^0-9]", ""));
-
-    //         if (first >= second) {
-    //             System.out.println("PASS: Questions are sorted in descending order of score.");
-    //         } else {
-    //             System.out.println("FAIL: Questions are not sorted correctly by score.");
-    //         }
-    //     } else {
-    //         System.out.println("FAIL: Not enough questions to verify sorting.");
-    //     }
-
-    //     System.out.println("End Test case: testCase04");
-    // }
 
 
     public void testCase04() {
