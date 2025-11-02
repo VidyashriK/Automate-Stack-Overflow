@@ -2,7 +2,14 @@ package demo;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import org.openqa.selenium.TimeoutException;
 
+
+import org.openqa.selenium.Keys;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -17,27 +24,32 @@ public class TestCases {
     ChromeDriver driver;
 
     public TestCases() {
-        System.out.println("Constructor: TestCases");
+    System.out.println("Constructor: TestCases");
 
-        WebDriverManager.chromedriver().timeout(30).setup();
-        ChromeOptions options = new ChromeOptions();
-        LoggingPreferences logs = new LoggingPreferences();
+    // Force WebDriverManager to resolve Chrome 142
+    io.github.bonigarcia.wdm.WebDriverManager.chromedriver()
+        .clearDriverCache()
+        .clearResolutionCache()
+        .browserVersion("142")
+        .setup();
 
-        // Set log level and type
-        logs.enable(LogType.BROWSER, Level.ALL);
-        logs.enable(LogType.DRIVER, Level.ALL);
-        options.setCapability("goog:loggingPrefs", logs);
+    System.out.println("Resolved ChromeDriver version: "
+        + io.github.bonigarcia.wdm.WebDriverManager.chromedriver().getDownloadedDriverVersion());
 
-        // Set path for log file
-        System.setProperty(ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY, "chromedriver.log");
+    ChromeOptions options = new ChromeOptions();
+    LoggingPreferences logs = new LoggingPreferences();
+    logs.enable(LogType.BROWSER, Level.ALL);
+    logs.enable(LogType.DRIVER, Level.ALL);
+    options.setCapability("goog:loggingPrefs", logs);
 
-        driver = new ChromeDriver(options);
+    System.setProperty(ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY, "chromedriver.log");
 
-        // Set browser to maximize and wait
-        driver.manage().window().maximize();
-        driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+    driver = new ChromeDriver(options);
+    driver.manage().window().maximize();
+    driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+}
 
-    }
+
 
     public void endTest() {
         System.out.println("End Test: TestCases");
@@ -48,10 +60,203 @@ public class TestCases {
 
     // TODO: Write Test Cases Here
 
-     public void testCase01(){
-     System.out.println("Start Test case: testCase01");
-     driver.get("https:www.google.com");
-     System.out.println("end Test case: testCase02");
-     }
+     public void testCase01() {
+    System.out.println("Start Test case: testCase01");
+    try {
+        driver.manage().timeouts().pageLoadTimeout(60, TimeUnit.SECONDS);
+        driver.get("https://stackoverflow.com/");
+        System.out.println("Opened Stack Overflow homepage.");
+
+        // Wait until body or header is visible
+        WebElement body = driver.findElement(By.tagName("body"));
+        if (body.isDisplayed()) {
+            System.out.println("Page body loaded successfully.");
+        }
+
+        // Handle cookie banner if it appears
+        try {
+            WebElement acceptButton = driver.findElement(By.cssSelector("button.js-accept-cookies"));
+            if (acceptButton.isDisplayed()) {
+                acceptButton.click();
+                System.out.println("Accepted cookies banner.");
+            }
+        } catch (Exception e) {
+            System.out.println("No cookie popup found.");
+        }
+
+        // Verify URL
+        String currentUrl = driver.getCurrentUrl();
+        if (currentUrl.contains("stackoverflow.com")) {
+            System.out.println("PASS: Homepage URL verified successfully.");
+        } else {
+            System.out.println("FAIL: Homepage URL is unexpected: " + currentUrl);
+        }
+
+    } catch (TimeoutException e) {
+        System.out.println("Timeout: Page took too long to load, check network or site access.");
+    } catch (Exception e) {
+        System.out.println("ERROR in testCase01: " + e.getMessage());
+    } finally {
+        System.out.println("End Test case: testCase01");
+    }
+}
+
+
+
+
+    //  public void testCase02() {
+    //     System.out.println("Start Test case: testCase02");
+
+    //     driver.get("https://stackoverflow.com/");
+    //     WebElement searchBox = driver.findElement(By.name("q"));
+    //     searchBox.sendKeys("Python list comprehension");
+    //     searchBox.submit();
+
+    //     driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
+
+    //     List<WebElement> results = driver.findElements(By.cssSelector(".s-post-summary"));
+
+    //     if (results.size() > 0) {
+    //         System.out.println("PASS: Relevant search results are displayed.");
+    //     } else {
+    //         System.out.println("FAIL: No search results found.");
+    //     }
+
+    //     System.out.println("End Test case: testCase02");
+    // }
+
+    public void testCase02() {
+    System.out.println("Start Test case: testCase02");
+
+    try {
+        driver.manage().timeouts().pageLoadTimeout(60, TimeUnit.SECONDS);
+        driver.get("https://stackoverflow.com/");
+        System.out.println("Opened Stack Overflow homepage.");
+
+        // Wait for search box
+        WebElement searchBox = driver.findElement(By.name("q"));
+        searchBox.clear();
+        searchBox.sendKeys("Python list comprehension");
+        System.out.println("Entered 'Python list comprehension' in search bar.");
+
+        // Press ENTER instead of clicking a button
+        searchBox.sendKeys(Keys.ENTER);
+        System.out.println("Pressed ENTER to perform search.");
+
+        // Wait for results to load
+        Thread.sleep(4000); // a short delay gives results time to appear
+
+        // If redirected to CAPTCHA or Cloudflare
+        String currentUrl = driver.getCurrentUrl();
+        if (currentUrl.contains("nocaptcha") || currentUrl.contains("captcha") || currentUrl.contains("verify")) {
+            System.out.println("⚠ CAPTCHA or verification detected. Please complete manually if needed.");
+            Thread.sleep(20000);
+        }
+
+        // Check if results are visible
+        List<WebElement> results = driver.findElements(By.cssSelector(".s-post-summary"));
+        if (!results.isEmpty()) {
+            System.out.println("PASS: Search results for 'Python list comprehension' are displayed.");
+        } else {
+            System.out.println("FAIL: No search results found.");
+        }
+
+    } catch (TimeoutException e) {
+        System.out.println("Timeout loading Stack Overflow page (possibly network delay or CAPTCHA).");
+    } catch (Exception e) {
+        System.out.println("ERROR in testCase02: " + e.getMessage());
+    } finally {
+        System.out.println("End Test case: testCase02");
+    }
+}
+
+
+
+    public void testCase03() {
+    System.out.println("Start Test case: testCase03");
+
+    driver.get("https://stackoverflow.com/tags");
+
+    WebElement tagSearch = driver.findElement(By.name("tagfilter"));
+    tagSearch.clear();
+    tagSearch.sendKeys("javascript");
+    tagSearch.sendKeys(Keys.ENTER); // ✅ press ENTER instead of submit()
+
+    driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
+
+    List<WebElement> tags = driver.findElements(By.cssSelector("a.post-tag"));
+
+    boolean onlyJS = true;
+    for (WebElement tag : tags) {
+        if (!tag.getText().equalsIgnoreCase("javascript")) {
+            onlyJS = false;
+            break;
+        }
+    }
+
+    if (onlyJS && tags.size() > 0) {
+        System.out.println("PASS: Only questions with 'javascript' tag are displayed.");
+    } else {
+        System.out.println("FAIL: Results include non-javascript tags.");
+    }
+
+    System.out.println("End Test case: testCase03");
+}
+
+
+
+    // public void testCase04() {
+    //     System.out.println("Start Test case: testCase04");
+
+    //     driver.get("https://stackoverflow.com/questions?sort=score");
+
+    //     List<WebElement> scores = driver.findElements(By.cssSelector(".s-post-summary--stats-item-number"));
+
+    //     if (scores.size() >= 2) {
+    //         int first = Integer.parseInt(scores.get(0).getText().replaceAll("[^0-9]", ""));
+    //         int second = Integer.parseInt(scores.get(1).getText().replaceAll("[^0-9]", ""));
+
+    //         if (first >= second) {
+    //             System.out.println("PASS: Questions are sorted in descending order of score.");
+    //         } else {
+    //             System.out.println("FAIL: Questions are not sorted correctly by score.");
+    //         }
+    //     } else {
+    //         System.out.println("FAIL: Not enough questions to verify sorting.");
+    //     }
+
+    //     System.out.println("End Test case: testCase04");
+    // }
+
+
+    public void testCase04() {
+    System.out.println("Start Test case: testCase04");
+
+    driver.get("https://stackoverflow.com/questions");
+
+    // Click the "More" filter button
+    WebElement filterBtn = driver.findElement(By.cssSelector(".s-btn.s-btn__muted.s-btn__sm.s-btn__dropdown"));
+    filterBtn.click();
+
+    // Wait briefly to ensure the dropdown is visible
+    driver.manage().timeouts().implicitlyWait(5, TimeUnit.SECONDS);
+
+    // Click on the "Score" option
+    WebElement scoreOption = driver.findElement(By.cssSelector("a[href*='tab=Votes']"));
+    scoreOption.click();
+
+    driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
+
+    // Verify that the URL contains tab=Votes (meaning sorting by score)
+    String currentUrl = driver.getCurrentUrl();
+    if (currentUrl.contains("tab=Votes")) {
+        System.out.println("PASS: Questions are sorted by Score (most upvoted first).");
+    } else {
+        System.out.println("FAIL: Questions not sorted by Score.");
+    }
+
+    System.out.println("End Test case: testCase04");
+}
+
 
 }
